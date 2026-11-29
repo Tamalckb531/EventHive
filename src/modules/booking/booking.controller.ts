@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { AppError } from "../../utils/AppError";
 import { createBookingSchema } from "./booking.schema";
@@ -9,19 +9,12 @@ interface ReqUser{
     role:string
 }
 
-const BookingCreateControllerFunction = async (req: Request, res: Response) => {
+const BookingCreateControllerFunction = async (req: Request, res: Response, next:NextFunction) => {
     try {
         const payload = createBookingSchema.safeParse(req.body);
         const user = req.user as ReqUser;
         if (!payload.success) {
-            const issue = payload.error.issues[0];
-            sendResponse(res, {
-                statusCode: 400,
-                success: false,
-                message: "validation failure",
-                errors: [{ field: String(issue?.path[0] ?? ""), message: issue?.message }],
-            });
-            return;
+            throw payload.error
         }
         const result = await bookingsService.CreateBookingServiceFunction(payload.data, user.id);
         sendResponse(res, {
@@ -31,19 +24,11 @@ const BookingCreateControllerFunction = async (req: Request, res: Response) => {
             data: result,
         });
     } catch (error: any) {
-        const isAppError = error instanceof AppError;
-        sendResponse(res, {
-            statusCode: isAppError ? error.statusCode : 500,
-            success: false,
-            message: isAppError? error.message : "Internal Server Error",
-        });
+        next(error)
     }
 }
 
-const BookingsGetControllerFunction = async (
-  req: Request,
-  res: Response
-) => {
+const BookingsGetControllerFunction = async (req: Request,res: Response, next:NextFunction) => {
     try {
         const user = req.user as ReqUser;
 
@@ -56,20 +41,11 @@ const BookingsGetControllerFunction = async (
             data: result,
         });
     } catch (error: any) {
-        const isAppError = error instanceof AppError;
-
-        sendResponse(res, {
-            statusCode: isAppError ? error.statusCode : 500,
-            success: false,
-            message: isAppError ? error.message : "Internal Server Error",
-        });
+        next(error);
     }
 };
 
-const BookingCancelControllerFunction = async (
-  req: Request,
-  res: Response
-) => {
+const BookingCancelControllerFunction = async (req: Request,res: Response, next:NextFunction) => {
     try {
         const id = Number(req.params.id);
         const user = req.user as ReqUser;
@@ -88,13 +64,7 @@ const BookingCancelControllerFunction = async (
         });
     }
     catch (error: any) {
-        const isAppError = error instanceof AppError;
-
-        sendResponse(res, {
-            statusCode: isAppError ? error.statusCode : 500,
-            success: false,
-            message: isAppError ? error.message : "Internal Server Error",
-        });
+        next(error);
     }
 };
 

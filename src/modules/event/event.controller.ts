@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { AppError } from "../../utils/AppError";
 import { createEventSchema, eventQuerySchema, updateEventSchema } from "./event.schema";
@@ -9,19 +9,12 @@ interface ReqUser{
     role:string
 }
 
-const EventCreateControllerFunction = async (req: Request, res: Response) => {
+const EventCreateControllerFunction = async (req: Request, res: Response, next:NextFunction) => {
     try {
         const payload = createEventSchema.safeParse(req.body);
         const user = req.user as ReqUser;
         if (!payload.success) {
-            const issue = payload.error.issues[0];
-            sendResponse(res, {
-                statusCode: 400,
-                success: false,
-                message: "validation failure",
-                errors: [{ field: String(issue?.path[0] ?? ""), message: issue?.message }],
-            });
-            return;
+            throw payload.error;
         }
         const result = await eventService.CreateEventServiceFunction(payload.data, user.id);
         sendResponse(res, {
@@ -31,15 +24,10 @@ const EventCreateControllerFunction = async (req: Request, res: Response) => {
             data: result,
         });
     } catch (error: any) {
-        const isAppError = error instanceof AppError;
-        sendResponse(res, {
-            statusCode: isAppError ? error.statusCode : 500,
-            success: false,
-            message: isAppError? error.message : "Internal Server Error",
-        });
+        next(error)
     }
 }
-const EventGetControllerFunction = async (req: Request, res: Response) => {
+const EventGetControllerFunction = async (req: Request, res: Response, next:NextFunction) => {
     try {
         const { search } = eventQuerySchema.parse(req.query);
         const result = await eventService.GetEventServiceFunction(search);
@@ -50,15 +38,10 @@ const EventGetControllerFunction = async (req: Request, res: Response) => {
             data: result,
         });
     } catch (error: any) {
-        const isAppError = error instanceof AppError;
-        sendResponse(res, {
-            statusCode: isAppError ? error.statusCode : 500,
-            success: false,
-            message: isAppError? error.message : "Internal Server Error",
-        });
+        next(error)
     }
 }
-const EventGetOneControllerFunction = async (req: Request, res: Response) => {
+const EventGetOneControllerFunction = async (req: Request, res: Response, next:NextFunction) => {
     try {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id <= 0) {
@@ -72,15 +55,10 @@ const EventGetOneControllerFunction = async (req: Request, res: Response) => {
             data: result,
         });
     } catch (error: any) {
-        const isAppError = error instanceof AppError;
-        sendResponse(res, {
-            statusCode: isAppError ? error.statusCode : 500,
-            success: false,
-            message: isAppError? error.message : "Internal Server Error",
-        });
+        next(error)
     }
 }
-const EventUpdateControllerFunction = async (req: Request,res: Response) => {
+const EventUpdateControllerFunction = async (req: Request,res: Response, next:NextFunction) => {
     try {
         const id = Number(req.params.id);
         const user = req.user as ReqUser;
@@ -92,14 +70,7 @@ const EventUpdateControllerFunction = async (req: Request,res: Response) => {
         const payload = updateEventSchema.safeParse(req.body);
 
         if (!payload.success) {
-            const issue = payload.error.issues[0];
-            sendResponse(res, {
-                statusCode: 400,
-                success: false,
-                message: "validation failure",
-                errors: [{ field: String(issue?.path[0] ?? ""), message: issue?.message }],
-            });
-            return;
+            throw payload.error;
         }
 
         const result = await eventService.UpdateEventServiceFunction(id, payload.data, user.id);
@@ -110,17 +81,12 @@ const EventUpdateControllerFunction = async (req: Request,res: Response) => {
             message: "Event updated successfully",
             data: result,
         });
-        } catch (error: any) {
-        const isAppError = error instanceof AppError;
-
-        sendResponse(res, {
-            statusCode: isAppError ? error.statusCode : 500,
-            success: false,
-            message: isAppError ? error.message : "Internal Server Error",
-        });
+    }
+    catch (error: any) {
+        next(error);
     }
 };
-const EventDeleteControllerFunction = async (req: Request,res: Response) => {
+const EventDeleteControllerFunction = async (req: Request,res: Response, next:NextFunction) => {
     try {
         const id = Number(req.params.id);
         const user = req.user as ReqUser;
@@ -137,14 +103,9 @@ const EventDeleteControllerFunction = async (req: Request,res: Response) => {
             message: "Event deleted successfully",
             data: null,
         });
-        } catch (error: any) {
-        const isAppError = error instanceof AppError;
-
-        sendResponse(res, {
-            statusCode: isAppError ? error.statusCode : 500,
-            success: false,
-            message: isAppError ? error.message : "Internal Server Error",
-        });
+    }
+    catch (error: any) {
+        next(error)
     }
 };
 

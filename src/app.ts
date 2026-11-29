@@ -1,7 +1,7 @@
 import express, { type Application, type Request, type Response } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import globalErrorHandler from "./middleware/globalErrorHandler";
+import errorMiddleware from "./middleware/error.middleware";
 import { authRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
 import { bookingRoute } from "./modules/booking/booking.route";
@@ -31,6 +31,6 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 // Global Error Handler
-app.use(globalErrorHandler);
+app.use(errorMiddleware);
 
 export default app;

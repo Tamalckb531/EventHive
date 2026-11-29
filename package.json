@@ -4,7 +4,9 @@
   "description": "A place where you can book your events",
   "main": "server.ts",
   "scripts": {
-    "dev": "tsx watch ./src/server.ts"
+    "dev": "tsx watch ./src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsup"
   },
   "repository": {
     "type": "git",

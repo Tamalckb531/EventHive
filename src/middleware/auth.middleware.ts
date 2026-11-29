@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import jwt, { type JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import type { Role } from "../utils/type";
 import sendResponse from "../utils/sendResponse";
 import config from "../config";

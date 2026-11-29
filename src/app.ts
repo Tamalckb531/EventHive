@@ -8,7 +8,7 @@ import { bookingRoute } from "./modules/booking/booking.route";
 const app: Application = express();
 
 const corsOptions = {
-  origin: ["www.rankdevs.com"],
+  origin: ["localhost:3000"],
   optionsSuccessStatus: 200,
 };
 
@@ -30,7 +30,7 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
-// Global Error Handler
+//? Global Error Handler
 app.use(errorMiddleware);
 
 export default app;

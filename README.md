@@ -3,8 +3,7 @@
 A REST backend for publishing community events and booking tickets. Organizers create and manage events, attendees browse and book them, and seat inventory is kept consistent under concurrent bookings.
 
 **Live API:** https://event-hive-six.vercel.app <br>
-**Base URL:** `https://event-hive-six.vercel.app/api/v1` <br>
-**Interview video:** 
+**Interview video:**  https://drive.google.com/file/d/1UM67pwCz0phs87QHs1wzmov6nAxMsv7Q/view <br>
 
 ## Tech Stack
 
@@ -81,7 +80,7 @@ The JWT payload is `{ "id": <user id>, "role": "<role>" }`.
 **Success response**
 
 ```json
-{ "success": true, "message": "Operation description", "data": {} }
+{ "success": true, "message": "Operation description", "data": [] }
 ```
 
 **Error response**
